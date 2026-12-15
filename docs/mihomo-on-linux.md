@@ -21,6 +21,8 @@ sudo install -Dm640 config.yaml /etc/mihomo/config.yaml
 ```
 
 The systemd unit loads `/etc/mihomo/config.yaml` through `LoadCredential`.
+Relative paths such as `./proxy_providers/...` resolve against mihomo's `-d`
+directory.
 
 ## 3. Create the systemd service if needed
 
@@ -67,13 +69,4 @@ Tips:
 ```sh
 sudo systemctl stop mihomo
 sudo systemctl disable mihomo
-```
-
-## Updating the template
-
-```sh
-git pull --ff-only
-./bin/generate-config --check
-sudo install -Dm640 config.yaml /etc/mihomo/config.yaml
-sudo systemctl restart mihomo
 ```

@@ -8,28 +8,20 @@ Generate `config.yaml` from the public template and your private subscription UR
 
 ## Quick start
 
-Run without arguments in the directory where you want `config.yaml`:
+Run in the directory where you want `config.yaml`:
 
 ```sh
-./bin/generate-config
+./bin/generate-config          # Linux/macOS/Git Bash
+node bin/generate-config       # Windows PowerShell/cmd
 ```
 
-It prompts for provider names and URLs, then:
-
-- asks for the output path (default: `./config.yaml` in the current directory)
-- asks whether to save `subscriptions.json` (default: no)
-
-By default the only file written is `./config.yaml`.
-
-To reuse a saved `subscriptions.json` non-interactively:
+The command is interactive. To reuse an existing `subscriptions.json`:
 
 ```sh
 ./bin/generate-config -s subscriptions.json -o config.yaml
-mihomo -t -f config.yaml
 ```
 
-Deploy the generated file as described in [docs/mihomo-on-linux.md](docs/mihomo-on-linux.md), then restart mihomo.
-Relative paths such as `./proxy_providers/...` resolve against mihomo's `-d` directory, not the config file path.
+Deploy the generated file as described in [docs/mihomo-on-linux.md](docs/mihomo-on-linux.md).
 
 ## subscriptions.json
 
@@ -63,17 +55,6 @@ Optional global command:
 npm link
 generate-mihomo-config
 ```
-
-## Update
-
-```sh
-git pull --ff-only
-./bin/generate-config --check
-```
-
-## Windows
-
-Run `node bin/generate-config` or the `npm` commands in PowerShell or cmd, then copy `config.yaml` into your client's config directory or import it as a local profile and restart the client.
 
 ## Docs
 
