@@ -307,7 +307,7 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 2
 
-  - name: "🧑‍💻 开发服务"
+  - name: "🚀 直连优先"
     type: fallback
     proxies: [DIRECT, "🎯 节点选择"]
     url: "https://registry.npmjs.org/-/ping"
@@ -549,8 +549,8 @@ rule-providers:
       - "+.steamusercontent.com"
       - "+.steamcontent.com"
 
-  # Developer direct domains
-  dev_direct:
+  # Direct-preferred domains
+  direct_preferred:
     type: inline
     behavior: domain
     format: yaml
@@ -570,6 +570,9 @@ rule-providers:
       - "+.crates.io"
       - "unpkg.com"
       - "download.docker.com"
+      - "+.pi.dev"
+      - "radius.earendil.com"
+      - "earendil.com"
 
   # Google AI supplemental domains
   google_ai:
@@ -660,23 +663,24 @@ rules:
   - RULE-SET,notion_direct,DIRECT
   - RULE-SET,cloudflare_direct,DIRECT
   - RULE-SET,steam_direct,🎮 Steam
-  - RULE-SET,dev_direct,🧑‍💻 开发服务
+  - RULE-SET,direct_preferred,🚀 直连优先
 
   # General domains
   - RULE-SET,cn_domains,DIRECT
+  - GEOSITE,cn,DIRECT
   - RULE-SET,global_non_ip,🎯 节点选择
   - RULE-SET,domestic_non_ip,DIRECT
   - RULE-SET,direct_non_ip,DIRECT
 
   # IP rules
-  - RULE-SET,reject_ip,🛡️ 广告拦截
-  - RULE-SET,telegram_ip,✈️ 电报消息
-  - RULE-SET,stream_ip,📹 流媒体
-  - RULE-SET,direct_ip,DIRECT
-  - RULE-SET,lan_ip,DIRECT
-  - RULE-SET,domestic_ip,DIRECT
-  - RULE-SET,china_ip,DIRECT
-  - GEOIP,CN,DIRECT
+  - RULE-SET,reject_ip,🛡️ 广告拦截,no-resolve
+  - RULE-SET,telegram_ip,✈️ 电报消息,no-resolve
+  - RULE-SET,stream_ip,📹 流媒体,no-resolve
+  - RULE-SET,direct_ip,DIRECT,no-resolve
+  - RULE-SET,lan_ip,DIRECT,no-resolve
+  - RULE-SET,domestic_ip,DIRECT,no-resolve
+  - RULE-SET,china_ip,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT,no-resolve
   - SRC-GEOIP,cn,DIRECT
 
   # Fallback
