@@ -59,7 +59,12 @@ export async function fetchMihomoState(controller, secret, timeoutMs = 5000) {
   };
 }
 
-export async function warmupGroups(controller, secret, groups, timeoutMs = 12000) {
+export async function warmupGroups(
+  controller,
+  secret,
+  groups,
+  timeoutMs = 12000,
+) {
   if (!Array.isArray(groups) || groups.length === 0) return null;
   const failures = [];
   for (const group of groups) {
@@ -76,9 +81,12 @@ export async function warmupGroups(controller, secret, groups, timeoutMs = 12000
       const response = await fetch(url, { headers, signal: abort.signal });
       const body = await response.text();
       if (!response.ok) failures.push(`${group.name}: HTTP ${response.status}`);
-      else if (body.includes('"message"')) failures.push(`${group.name}: ${body.slice(0, 120)}`);
+      else if (body.includes('"message"'))
+        failures.push(`${group.name}: ${body.slice(0, 120)}`);
     } catch (error) {
-      failures.push(`${group.name}: ${error.name === "AbortError" ? "timeout" : error.message}`);
+      failures.push(
+        `${group.name}: ${error.name === "AbortError" ? "timeout" : error.message}`,
+      );
     } finally {
       clearTimeout(timer);
     }
@@ -123,7 +131,8 @@ export function runApiChecks(state, expectations) {
   }
   if (missingProviders.length > 0 || emptyProviders.length > 0) {
     const parts = [];
-    if (missingProviders.length) parts.push(`missing=${missingProviders.join(",")}`);
+    if (missingProviders.length)
+      parts.push(`missing=${missingProviders.join(",")}`);
     if (emptyProviders.length) parts.push(`empty=${emptyProviders.join(",")}`);
     results.push(
       makeResult("rule-providers", "rules", STATUS.FAIL, parts.join(" ")),
@@ -154,7 +163,9 @@ export function runApiChecks(state, expectations) {
     } else if (afterIndex === undefined) {
       orderFailures.push(`missing ${pair.after}`);
     } else if (beforeIndex >= afterIndex) {
-      orderFailures.push(`${pair.before}(${beforeIndex}) >= ${pair.after}(${afterIndex})`);
+      orderFailures.push(
+        `${pair.before}(${beforeIndex}) >= ${pair.after}(${afterIndex})`,
+      );
     }
   }
   results.push(
@@ -174,7 +185,9 @@ export function runApiChecks(state, expectations) {
       "rule-fallback",
       "rules",
       lastRule?.type === "Match" ? STATUS.PASS : STATUS.FAIL,
-      lastRule ? `last=${ruleKey(lastRule)} proxy=${lastRule.proxy}` : "no rules",
+      lastRule
+        ? `last=${ruleKey(lastRule)} proxy=${lastRule.proxy}`
+        : "no rules",
     ),
   );
 
@@ -204,12 +217,16 @@ export function runApiChecks(state, expectations) {
       "groups-nonempty",
       "groups",
       emptyGroups.length === 0 ? STATUS.PASS : STATUS.FAIL,
-      emptyGroups.length === 0 ? "no unexpected empty groups" : `empty=${emptyGroups.join(",")}`,
+      emptyGroups.length === 0
+        ? "no unexpected empty groups"
+        : `empty=${emptyGroups.join(",")}`,
     ),
   );
 
   const restrictedFailures = [];
-  for (const [name, rule] of Object.entries(expectations.restrictedGroups || {})) {
+  for (const [name, rule] of Object.entries(
+    expectations.restrictedGroups || {},
+  )) {
     const group = proxies[name];
     if (!group) {
       restrictedFailures.push(`${name}: missing`);
@@ -219,7 +236,9 @@ export function runApiChecks(state, expectations) {
     const members = group.all || [];
     const badMembers = members.filter((member) => !allowed.has(member));
     if (badMembers.length > 0) {
-      restrictedFailures.push(`${name}: disallowed members=${badMembers.join(",")}`);
+      restrictedFailures.push(
+        `${name}: disallowed members=${badMembers.join(",")}`,
+      );
     }
     if (group.now && !allowed.has(group.now)) {
       restrictedFailures.push(`${name}: disallowed now=${group.now}`);
@@ -289,7 +308,9 @@ export function runApiChecks(state, expectations) {
       serviceFallbackFailures.push(`${name}: missing`);
     } else if (group.type !== "Fallback") {
       serviceFallbackFailures.push(`${name}: type=${group.type}`);
-    } else if (JSON.stringify(group.all || []) !== JSON.stringify(expectedMembers)) {
+    } else if (
+      JSON.stringify(group.all || []) !== JSON.stringify(expectedMembers)
+    ) {
       serviceFallbackFailures.push(
         `${name}: members=${(group.all || []).join(",")} expected=${expectedMembers.join(",")}`,
       );

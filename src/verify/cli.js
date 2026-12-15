@@ -72,7 +72,8 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === "--timeout") {
       const value = Number(takeValue(i, arg));
-      if (!Number.isInteger(value) || value <= 0) fail("--timeout must be a positive integer");
+      if (!Number.isInteger(value) || value <= 0)
+        fail("--timeout must be a positive integer");
       options.timeoutMs = value;
       i += 1;
     } else if (arg === "--offline") {
@@ -103,7 +104,8 @@ function loadChecks(filePath) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     fail("checks file must be a JSON object");
   }
-  if (!Array.isArray(data.probes)) fail("checks file must contain probes array");
+  if (!Array.isArray(data.probes))
+    fail("checks file must contain probes array");
   return data;
 }
 

@@ -141,7 +141,9 @@ async function runInteractive(options) {
   let outputPath = options.output;
   try {
     console.log(colors.bold(colors.cyan("mihomo-generator")));
-    console.log(colors.dim("Enter subscriptions; leave the name blank to finish."));
+    console.log(
+      colors.dim("Enter subscriptions; leave the name blank to finish."),
+    );
     console.log();
     while (true) {
       const index = Object.keys(entries).length + 1;
@@ -169,9 +171,7 @@ async function runInteractive(options) {
     }
 
     console.log();
-    console.log(
-      colors.dim(`Configured: ${Object.keys(entries).join(", ")}`),
-    );
+    console.log(colors.dim(`Configured: ${Object.keys(entries).join(", ")}`));
     console.log();
     const rawOutput = await prompt.ask(
       `${colors.bold(colors.cyan("Output path"))} ${colors.dim(`[${options.output}]`)} ${colors.dim("(Enter to keep)")}: `,
@@ -222,7 +222,9 @@ function runCheck(configPath) {
   });
   if (result.error) {
     if (result.error.code === "ENOENT") {
-      fail(`mihomo binary not found: ${mihomoBin} (set MIHOMO=/path/to/mihomo)`);
+      fail(
+        `mihomo binary not found: ${mihomoBin} (set MIHOMO=/path/to/mihomo)`,
+      );
     }
     fail(`failed to run mihomo: ${result.error.message}`);
   }
@@ -289,7 +291,10 @@ export async function main() {
       providers = result.providers;
       outputPath = result.outputPath;
     } else {
-      const subscriptionsText = readUtf8(options.subscriptions, "subscriptions file");
+      const subscriptionsText = readUtf8(
+        options.subscriptions,
+        "subscriptions file",
+      );
       providers = parseProviders(subscriptionsText, options.subscriptions);
     }
 

@@ -39,7 +39,10 @@ function connectTunnel(proxyUrl, host, port, timeoutMs) {
     req.once("connect", (res, socket, head) => {
       if (res.statusCode !== 200) {
         socket.destroy();
-        finish(reject, new Error(`proxy CONNECT failed: HTTP ${res.statusCode}`));
+        finish(
+          reject,
+          new Error(`proxy CONNECT failed: HTTP ${res.statusCode}`),
+        );
         return;
       }
       if (head && head.length > 0) socket.unshift(head);
@@ -81,7 +84,9 @@ function collectResponse(res, timeoutMs) {
     res.on("data", (chunk) => {
       if (size >= MAX_BODY_BYTES) return;
       const remaining = MAX_BODY_BYTES - size;
-      chunks.push(chunk.length > remaining ? chunk.subarray(0, remaining) : chunk);
+      chunks.push(
+        chunk.length > remaining ? chunk.subarray(0, remaining) : chunk,
+      );
       size += Math.min(chunk.length, remaining);
     });
     res.on("end", () => {

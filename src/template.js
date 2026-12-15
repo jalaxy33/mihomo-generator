@@ -21,7 +21,9 @@ export function renderTemplate(templateText, providers) {
   const lines = normalized.split("\n");
   const markerCount = lines.filter((line) => line === MARKER).length;
   if (markerCount !== 1) {
-    fail(`template must contain exactly one '${MARKER}' line (found ${markerCount})`);
+    fail(
+      `template must contain exactly one '${MARKER}' line (found ${markerCount})`,
+    );
   }
 
   const blockLines = buildProviderBlock(providers).split("\n");
