@@ -65,6 +65,7 @@ node bin/verify-config
 node bin/verify-config --offline
 node bin/verify-config --deep
 node bin/verify-config --json
+node bin/verify-config --timeout 12000
 ```
 
 Probe expectations live in `checks/verify.json`; see [docs/verification.md](docs/verification.md).
