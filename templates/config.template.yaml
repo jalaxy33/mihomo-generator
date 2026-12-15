@@ -247,6 +247,15 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 2
 
+  - name: "🧑‍💻 开发服务"
+    type: fallback
+    proxies: [DIRECT, "🎯 节点选择"]
+    url: "https://registry.npmjs.org/-/ping"
+    interval: 60
+    lazy: false
+    timeout: 5000
+    max-failed-times: 2
+
   # Region groups
   - name: "🇭🇰 香港"
     type: select
@@ -467,6 +476,28 @@ rule-providers:
       - "+.steamusercontent.com"
       - "+.steamcontent.com"
 
+  # Developer direct domains
+  dev_direct:
+    type: inline
+    behavior: domain
+    format: yaml
+    payload:
+      - "+.npmjs.org"
+      - "+.npmjs.com"
+      - "+.pypi.org"
+      - "+.pythonhosted.org"
+      - "plugins.jetbrains.com"
+      - "download.jetbrains.com"
+      - "download-cdn.jetbrains.com"
+      - "cache-redirector.jetbrains.com"
+      - "gitlab.com"
+      - "registry.gitlab.com"
+      - "update.code.visualstudio.com"
+      - "repo1.maven.org"
+      - "+.crates.io"
+      - "unpkg.com"
+      - "download.docker.com"
+
   # Direct IP/ASN rules
   direct_ip:
     type: inline
@@ -524,6 +555,7 @@ rules:
   - RULE-SET,cloudflare_direct,DIRECT
   - RULE-SET,github_direct,🐱 GitHub
   - RULE-SET,steam_direct,🎮 Steam
+  - RULE-SET,dev_direct,🧑‍💻 开发服务
   - RULE-SET,direct_ip,DIRECT
   # Non-IP rules (no DNS resolution required)
   - RULE-SET,reject_non_ip,🛡️ 广告拦截
