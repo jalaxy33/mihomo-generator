@@ -121,6 +121,7 @@ async function requestHttpsViaProxy(proxyUrl, target, method, timeoutMs) {
         headers: { Host: target.host, ...DEFAULT_HEADERS },
         agent: false,
         createConnection: () => socket,
+        maxHeaderSize: 128 * 1024,
       },
       (res) => {
         collectResponse(res, timeoutMs).then(
@@ -163,6 +164,7 @@ function requestHttpViaProxy(proxyUrl, target, method, timeoutMs) {
         method,
         path: target.toString(),
         headers,
+        maxHeaderSize: 128 * 1024,
       },
       (res) => {
         collectResponse(res, timeoutMs).then(resolve, reject);

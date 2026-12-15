@@ -34,7 +34,7 @@ fail the run.
 - Restricted service groups only contain allowed regions/members
 - Direct-first fallback groups put `DIRECT` first
 - Egress probes through the mixed-port proxy (after warming up `⚡ 流媒体-自动`):
-  - AI: Cloudflare trace on `chatgpt.com`, `claude.ai`, `api.openai.com`
+  - AI: Cloudflare trace on `chatgpt.com`, `claude.ai`, `api.openai.com`; Google/Antigravity reachability (`antigravity.google`, `aistudio.google.com`, `gemini.google.com`, `generativelanguage.googleapis.com`, `jules.google.com`, `notebooklm.google.com`)
   - Streaming: Netflix redirect region, YouTube/Disney+ reachability
   - Telegram, GitHub, developer services, Steam, Apple, Microsoft health endpoints
 

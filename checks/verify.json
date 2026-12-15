@@ -226,7 +226,8 @@
       "expect": {
         "status": [
           401
-        ]
+        ],
+        "bodyIncludes": "Missing bearer authentication"
       }
     },
     {
@@ -352,7 +353,8 @@
       "expect": {
         "status": [
           401
-        ]
+        ],
+        "bodyIncludes": "UNAUTHORIZED"
       }
     },
     {
@@ -387,6 +389,87 @@
         "status": [
           200
         ]
+      }
+    },
+    {
+      "id": "ai-antigravity",
+      "category": "ai",
+      "url": "https://antigravity.google/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ],
+        "bodyIncludes": "Google Antigravity"
+      }
+    },
+    {
+      "id": "ai-antigravity-unleash",
+      "category": "ai",
+      "url": "https://antigravity-unleash.goog/",
+      "type": "http",
+      "expect": {
+        "status": [
+          404
+        ]
+      }
+    },
+    {
+      "id": "ai-gemini",
+      "category": "ai",
+      "url": "https://gemini.google.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "ai-aistudio",
+      "category": "ai",
+      "url": "https://aistudio.google.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          302
+        ],
+        "locationIncludes": "aistudio.google.com/welcome"
+      }
+    },
+    {
+      "id": "ai-generativelanguage",
+      "category": "ai",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models",
+      "type": "http",
+      "expect": {
+        "status": [
+          403
+        ],
+        "bodyIncludes": "PERMISSION_DENIED"
+      }
+    },
+    {
+      "id": "ai-jules",
+      "category": "ai",
+      "url": "https://jules.google.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "ai-notebooklm",
+      "category": "ai",
+      "url": "https://notebooklm.google.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          301
+        ],
+        "locationIncludes": "notebook.google.com"
       }
     }
   ],
