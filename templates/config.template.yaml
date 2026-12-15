@@ -173,10 +173,10 @@ proxy-providers:
 proxy-groups:
   - name: "🎯 节点选择"
     type: select
-    proxies: ["⚡ 自动选择", "🌐 智能选择", "✋ 手动选择", DIRECT]
+    proxies: ["⚡ 最快节点", "🌐 地区优选", "✋ 手动选择", DIRECT]
     include-all: true
 
-  - name: "⚡ 自动选择"
+  - name: "⚡ 最快节点"
     type: url-test
     url: "https://www.gstatic.com/generate_204"
     interval: 180
@@ -186,7 +186,7 @@ proxy-groups:
     max-failed-times: 3
     include-all: true
 
-  - name: "🌐 智能选择"
+  - name: "🌐 地区优选"
     type: select
     proxies:
       ["🇭🇰 香港", "🇸🇬 新加坡", "🇯🇵 日本", "🇺🇸 美国", "🇰🇷 韩国", "🇹🇼 台湾", "🇪🇺 欧洲", "🌎 南美"]
