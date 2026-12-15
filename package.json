@@ -5,11 +5,13 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "generate-mihomo-config": "./bin/generate-config"
+    "generate-mihomo-config": "./bin/generate-config",
+    "verify-mihomo-config": "./bin/verify-config"
   },
   "scripts": {
     "setup": "node bin/generate-config",
     "generate": "node bin/generate-config -s subscriptions.json -o config.yaml",
+    "verify": "node bin/verify-config",
     "test": "node --test"
   },
   "engines": {

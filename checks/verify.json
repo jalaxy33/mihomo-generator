@@ -1,0 +1,419 @@
+{
+  "ruleProviders": [
+    "ai_non_ip",
+    "apple_cdn",
+    "apple_cn_non_ip",
+    "apple_services",
+    "china_ip",
+    "cloudflare_direct",
+    "cn_domains",
+    "dev_direct",
+    "direct_ip",
+    "direct_non_ip",
+    "domestic_ip",
+    "domestic_non_ip",
+    "github_direct",
+    "global_non_ip",
+    "lan_ip",
+    "lan_non_ip",
+    "microsoft_cdn_non_ip",
+    "microsoft_non_ip",
+    "notion_direct",
+    "reject_domainset",
+    "reject_ip",
+    "reject_non_ip",
+    "reject_non_ip_drop",
+    "steam_direct",
+    "stream_ip",
+    "stream_non_ip",
+    "telegram_ip",
+    "telegram_non_ip"
+  ],
+  "ruleOrder": [
+    {
+      "before": "Domain:about.gitlab.com",
+      "after": "RuleSet:reject_non_ip"
+    },
+    {
+      "before": "Domain:marketplace.visualstudio.com",
+      "after": "RuleSet:microsoft_non_ip"
+    },
+    {
+      "before": "RuleSet:lan_non_ip",
+      "after": "RuleSet:reject_non_ip"
+    },
+    {
+      "before": "RuleSet:reject_non_ip",
+      "after": "RuleSet:ai_non_ip"
+    },
+    {
+      "before": "RuleSet:reject_non_ip_drop",
+      "after": "RuleSet:ai_non_ip"
+    },
+    {
+      "before": "RuleSet:github_direct",
+      "after": "RuleSet:ai_non_ip"
+    },
+    {
+      "before": "RuleSet:direct_non_ip",
+      "after": "RuleSet:reject_ip"
+    },
+    {
+      "before": "RuleSet:stream_ip",
+      "after": "RuleSet:direct_ip"
+    },
+    {
+      "before": "RuleSet:direct_ip",
+      "after": "RuleSet:lan_ip"
+    },
+    {
+      "before": "RuleSet:china_ip",
+      "after": "GeoIP:cn"
+    }
+  ],
+  "requiredGroups": [
+    "🎯 节点选择",
+    "🌐 智能选择",
+    "⚡ 自动选择",
+    "✋ 手动选择",
+    "🤖 AI 服务",
+    "📹 流媒体",
+    "✈️ 电报消息",
+    "🍎 苹果服务",
+    "Ⓜ️ 微软服务",
+    "🍎 苹果-直连优先",
+    "Ⓜ️ 微软-直连优先",
+    "🛡️ 广告拦截",
+    "🐟 漏网之鱼",
+    "🐱 GitHub",
+    "🎮 Steam",
+    "🧑‍💻 开发服务",
+    "🇭🇰 香港",
+    "🇸🇬 新加坡",
+    "🇯🇵 日本",
+    "🇺🇸 美国",
+    "🇰🇷 韩国",
+    "🇹🇼 台湾",
+    "🇪🇺 欧洲",
+    "🌎 南美",
+    "🤖 AI-兜底",
+    "⚡ 流媒体-自动",
+    "✈️ 电报-兜底"
+  ],
+  "allowEmptyGroups": [
+    "🇰🇷 韩国-自动",
+    "🇰🇷 韩国-回退",
+    "🇰🇷 韩国-均衡"
+  ],
+  "restrictedGroups": {
+    "🤖 AI 服务": {
+      "allowed": [
+        "🤖 AI-兜底",
+        "🇺🇸 美国",
+        "🇯🇵 日本",
+        "🇸🇬 新加坡",
+        "🇹🇼 台湾",
+        "🇪🇺 欧洲",
+        "🌎 南美"
+      ]
+    },
+    "📹 流媒体": {
+      "allowed": [
+        "⚡ 流媒体-自动",
+        "🇭🇰 香港",
+        "🇹🇼 台湾",
+        "🇯🇵 日本",
+        "🇸🇬 新加坡",
+        "🇺🇸 美国",
+        "🇪🇺 欧洲",
+        "🌎 南美"
+      ]
+    },
+    "✈️ 电报消息": {
+      "allowed": [
+        "✈️ 电报-兜底",
+        "🇯🇵 日本",
+        "🇸🇬 新加坡",
+        "🇭🇰 香港",
+        "🇺🇸 美国",
+        "🇹🇼 台湾",
+        "🇪🇺 欧洲",
+        "🌎 南美",
+        "🎯 节点选择"
+      ]
+    }
+  },
+  "fallbackGroups": [
+    "🐱 GitHub",
+    "🎮 Steam",
+    "🧑‍💻 开发服务",
+    "🍎 苹果-直连优先",
+    "Ⓜ️ 微软-直连优先"
+  ],
+  "autoGroups": [
+    "⚡ 自动选择",
+    "⚡ 流媒体-自动"
+  ],
+  "probes": [
+    {
+      "id": "ai-chatgpt-trace",
+      "category": "ai",
+      "url": "https://chatgpt.com/cdn-cgi/trace",
+      "type": "cloudflare-trace",
+      "expect": {
+        "status": [
+          200
+        ],
+        "loc": [
+          "US",
+          "JP",
+          "SG",
+          "TW",
+          "DE",
+          "FR",
+          "GB",
+          "BR"
+        ]
+      }
+    },
+    {
+      "id": "ai-claude-trace",
+      "category": "ai",
+      "url": "https://claude.ai/cdn-cgi/trace",
+      "type": "cloudflare-trace",
+      "expect": {
+        "status": [
+          200
+        ],
+        "loc": [
+          "US",
+          "JP",
+          "SG",
+          "TW",
+          "DE",
+          "FR",
+          "GB",
+          "BR"
+        ]
+      }
+    },
+    {
+      "id": "ai-openai-trace",
+      "category": "ai",
+      "url": "https://api.openai.com/cdn-cgi/trace",
+      "type": "cloudflare-trace",
+      "expect": {
+        "status": [
+          200
+        ],
+        "loc": [
+          "US",
+          "JP",
+          "SG",
+          "TW",
+          "DE",
+          "FR",
+          "GB",
+          "BR"
+        ]
+      }
+    },
+    {
+      "id": "ai-openai-models",
+      "category": "ai",
+      "url": "https://api.openai.com/v1/models",
+      "type": "http",
+      "expect": {
+        "status": [
+          401
+        ]
+      }
+    },
+    {
+      "id": "stream-netflix",
+      "category": "stream",
+      "url": "https://www.netflix.com/",
+      "type": "netflix-region",
+      "expect": {
+        "status": [
+          302
+        ],
+        "regions": [
+          "hk",
+          "tw",
+          "jp",
+          "sg",
+          "us",
+          "gb",
+          "uk",
+          "de",
+          "fr",
+          "br"
+        ]
+      }
+    },
+    {
+      "id": "stream-youtube",
+      "category": "stream",
+      "url": "https://www.youtube.com/",
+      "type": "http",
+      "method": "HEAD",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "stream-disney",
+      "category": "stream",
+      "url": "https://www.disneyplus.com/favicon.ico",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "telegram-web",
+      "category": "telegram",
+      "url": "https://web.telegram.org/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "telegram-api",
+      "category": "telegram",
+      "url": "https://api.telegram.org/",
+      "type": "http",
+      "expect": {
+        "status": [
+          302
+        ],
+        "locationIncludes": "core.telegram.org/bots"
+      }
+    },
+    {
+      "id": "github-api",
+      "category": "github",
+      "url": "https://api.github.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200,
+          403
+        ]
+      }
+    },
+    {
+      "id": "github-raw",
+      "category": "github",
+      "url": "https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore",
+      "type": "http",
+      "retries": 2,
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "npm-ping",
+      "category": "dev",
+      "url": "https://registry.npmjs.org/-/ping",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "pypi-home",
+      "category": "dev",
+      "url": "https://pypi.org/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "gitlab-registry-v2",
+      "category": "dev",
+      "url": "https://registry.gitlab.com/v2/",
+      "type": "http",
+      "expect": {
+        "status": [
+          401
+        ]
+      }
+    },
+    {
+      "id": "steam-health",
+      "category": "steam",
+      "url": "https://store.steampowered.com/robots.txt",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "apple-health",
+      "category": "apple",
+      "url": "https://captive.apple.com/hotspot-detect.html",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ],
+        "bodyIncludes": "Success"
+      }
+    },
+    {
+      "id": "microsoft-health",
+      "category": "microsoft",
+      "url": "https://www.microsoft.com/robots.txt",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    }
+  ],
+  "serviceFallbackGroups": {
+    "🤖 AI-兜底": [
+      "🇺🇸 美国",
+      "🇯🇵 日本",
+      "🇸🇬 新加坡",
+      "🇹🇼 台湾",
+      "🇪🇺 欧洲",
+      "🌎 南美"
+    ],
+    "✈️ 电报-兜底": [
+      "🇯🇵 日本",
+      "🇸🇬 新加坡",
+      "🇭🇰 香港",
+      "🇺🇸 美国",
+      "🇹🇼 台湾",
+      "🇪🇺 欧洲",
+      "🌎 南美"
+    ]
+  },
+  "warmupGroups": [
+    {
+      "name": "⚡ 流媒体-自动",
+      "url": "https://www.netflix.com/",
+      "timeout": 5000
+    }
+  ]
+}

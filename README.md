@@ -56,8 +56,22 @@ npm link
 generate-mihomo-config
 ```
 
+## Verify
+
+Verify a running mihomo instance against fixed rules, groups, and egress probes:
+
+```sh
+node bin/verify-config
+node bin/verify-config --offline
+node bin/verify-config --deep
+node bin/verify-config --json
+```
+
+Probe expectations live in `checks/verify.json`; see [docs/verification.md](docs/verification.md).
+
 ## Docs
 
+- [Verification](docs/verification.md)
 - [Linux deployment](docs/mihomo-on-linux.md)
 - [nftables for TUN](docs/nftables-for-tun.md)
 - [learn-mihomo](https://github.com/jalaxy33/learn-mihomo)
