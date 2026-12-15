@@ -8,7 +8,6 @@
 # Run ./bin/generate-config to generate config.yaml from subscriptions.json.
 # See README.md and docs/ for setup and deployment instructions.
 
-
 # ── Global ────────────────────────────────────────────────────
 mixed-port: 7890
 allow-lan: false
@@ -30,7 +29,7 @@ external-controller: 127.0.0.1:9090
 external-ui: ui
 external-ui-url: "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip"
 
-profile: { store-selected: true, store-fake-ip: true }
+profile: { store-selected: false, store-fake-ip: true }
 
 geox-url:
   geoip: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat"
@@ -110,34 +109,16 @@ p: &p
   type: http
   interval: 86400
   health-check:
-    {
-      enable: true,
-      url: "https://www.gstatic.com/generate_204",
-      interval: 300,
-      lazy: true,
-    }
+    { enable: true, url: "https://www.gstatic.com/generate_204", interval: 300, lazy: true }
   filter: "^(?!.*(剩余|到期|官网|官網|免费|试用|套餐|重置|过期|流量|时间|邮箱|客服|订阅|失联)).*$"
 
 # Base settings for rule providers
-rs_classical:
-  &rs_classical {
-    type: http,
-    behavior: classical,
-    interval: 43200,
-    format: text,
-  }
-rs_domain:
-  &rs_domain { type: http, behavior: domain, interval: 43200, format: text }
-rs_ipcidr:
-  &rs_ipcidr { type: http, behavior: ipcidr, interval: 43200, format: text }
+rs_classical: &rs_classical { type: http, behavior: classical, interval: 43200, format: text }
+rs_domain: &rs_domain { type: http, behavior: domain, interval: 43200, format: text }
+rs_ipcidr: &rs_ipcidr { type: http, behavior: ipcidr, interval: 43200, format: text }
 
 # Base settings for proxy groups
-g_select:
-  &g_select {
-    type: select,
-    url: "https://www.gstatic.com/generate_204",
-    include-all: true,
-  }
+g_select: &g_select { type: select, url: "https://www.gstatic.com/generate_204", include-all: true }
 g_urltest:
   &g_urltest {
     type: url-test,
@@ -188,7 +169,6 @@ FilterStream: &FilterStream "^(?=.*(🇭🇰|🇹🇼|🇯🇵|🇸🇬|🇺🇸
 # ── Proxy providers ───────────────────────────────────────────
 proxy-providers:
   # __PROXY_PROVIDERS__
-
 # ── Proxy groups ──────────────────────────────────────────────
 proxy-groups:
   - name: "🎯 节点选择"
@@ -228,7 +208,17 @@ proxy-groups:
 
   - name: "📹 流媒体"
     type: select
-    proxies: ["⚡ 流媒体-自动", "🇭🇰 香港", "🇹🇼 台湾", "🇯🇵 日本", "🇸🇬 新加坡", "🇺🇸 美国", "🇪🇺 欧洲", "🌎 南美"]
+    proxies:
+      [
+        "⚡ 流媒体-自动",
+        "🇭🇰 香港",
+        "🇹🇼 台湾",
+        "🇯🇵 日本",
+        "🇸🇬 新加坡",
+        "🇺🇸 美国",
+        "🇪🇺 欧洲",
+        "🌎 南美",
+      ]
 
   - name: "⚡ 流媒体-自动"
     type: url-test
@@ -243,7 +233,18 @@ proxy-groups:
 
   - name: "✈️ 电报消息"
     type: select
-    proxies: ["✈️ 电报-兜底", "🇯🇵 日本", "🇸🇬 新加坡", "🇭🇰 香港", "🇺🇸 美国", "🇹🇼 台湾", "🇪🇺 欧洲", "🌎 南美", "🎯 节点选择"]
+    proxies:
+      [
+        "✈️ 电报-兜底",
+        "🇯🇵 日本",
+        "🇸🇬 新加坡",
+        "🇭🇰 香港",
+        "🇺🇸 美国",
+        "🇹🇼 台湾",
+        "🇪🇺 欧洲",
+        "🌎 南美",
+        "🎯 节点选择",
+      ]
 
   - name: "✈️ 电报-兜底"
     type: fallback
@@ -508,7 +509,7 @@ rule-providers:
     behavior: domain
     format: yaml
     payload:
-      - "+.notion.com"      # covers www/api/app/msgstore-*.app.notion.com
+      - "+.notion.com" # covers www/api/app/msgstore-*.app.notion.com
       - "+.notion.so"
       - "+.notion.site"
       - "+.notionusercontent.com"
@@ -570,16 +571,28 @@ rule-providers:
       - "unpkg.com"
       - "download.docker.com"
 
+  # Google AI supplemental domains
+  google_ai:
+    type: inline
+    behavior: domain
+    format: yaml
+    payload:
+      - "notebook.google.com"
+      - "notebook.google"
+      - "labs.google"
+      - "labs.google.com"
+      - "ai.google"
+
   # Direct IP/ASN rules
   direct_ip:
     type: inline
     behavior: classical
     format: text
     payload:
-      - "IP-ASN,132203"              # Tencent ASN
-      - "IP-CIDR,119.29.29.0/24"     # DNSPod public DNS (Tencent)
-      - "IP-CIDR,223.5.5.0/24"       # Alibaba public DNS
-      - "IP-CIDR,114.114.114.0/24"   # 114 DNS
+      - "IP-ASN,132203" # Tencent ASN
+      - "IP-CIDR,119.29.29.0/24" # DNSPod public DNS (Tencent)
+      - "IP-CIDR,223.5.5.0/24" # Alibaba public DNS
+      - "IP-CIDR,114.114.114.0/24" # 114 DNS
 
   # cn domains
   cn_domains:
@@ -587,27 +600,27 @@ rule-providers:
     behavior: domain
     format: yaml
     payload:
-     # Tencent
-     - "+.qq.com"          # qq.com and subdomains such as www.qq.com
-     - "+.qpic.cn"         # QQ image CDN
-     - "+.gtimg.com"       # Tencent static assets
-     - "+.tencent.com"
-     # Bilibili
-     - "+.bilibili.com"    # www.bilibili.com, api.bilibili.com, etc.
-     - "+.bilivideo.com"   # video CDN
-     - "+.hdslb.com"       # image/static CDN
-     - "+.b23.tv"          # short links
-     # Other common domestic sites
-     - "+.baidu.com"
-     - "+.taobao.com"
-     - "+.jd.com"
-     - "+.weibo.com"
-     - "+.zhihu.com"
-     - "+.douyin.com"
-     - "+.xiaohongshu.com"
-     - "+.163.com"
-     - "+.12306.cn"
-     - "+.yuque.com"
+      # Tencent
+      - "+.qq.com" # qq.com and subdomains such as www.qq.com
+      - "+.qpic.cn" # QQ image CDN
+      - "+.gtimg.com" # Tencent static assets
+      - "+.tencent.com"
+      # Bilibili
+      - "+.bilibili.com" # www.bilibili.com, api.bilibili.com, etc.
+      - "+.bilivideo.com" # video CDN
+      - "+.hdslb.com" # image/static CDN
+      - "+.b23.tv" # short links
+      # Other common domestic sites
+      - "+.baidu.com"
+      - "+.taobao.com"
+      - "+.jd.com"
+      - "+.weibo.com"
+      - "+.zhihu.com"
+      - "+.douyin.com"
+      - "+.xiaohongshu.com"
+      - "+.163.com"
+      - "+.12306.cn"
+      - "+.yuque.com"
 
 # ── Rules ────────────────────────────────────────────────────
 #
@@ -635,6 +648,7 @@ rules:
 
   # Services
   - RULE-SET,github_direct,🐱 GitHub
+  - RULE-SET,google_ai,🤖 AI 服务
   - RULE-SET,ai_non_ip,🤖 AI 服务
   - RULE-SET,telegram_non_ip,✈️ 电报消息
   - RULE-SET,stream_non_ip,📹 流媒体
