@@ -277,6 +277,28 @@ export function runApiChecks(state, expectations) {
     ),
   );
 
+  const proxyFirstFailures = [];
+  for (const name of expectations.proxyFirstFallbackGroups || []) {
+    const group = proxies[name];
+    if (!group) {
+      proxyFirstFailures.push(`${name}: missing`);
+    } else if (group.type !== "Fallback") {
+      proxyFirstFailures.push(`${name}: type=${group.type}`);
+    } else if ((group.all || [])[0] !== "🎯 节点选择") {
+      proxyFirstFailures.push(`${name}: first=${(group.all || [])[0]}`);
+    }
+  }
+  results.push(
+    makeResult(
+      "groups-proxy-first",
+      "groups",
+      proxyFirstFailures.length === 0 ? STATUS.PASS : STATUS.FAIL,
+      proxyFirstFailures.length === 0
+        ? `${(expectations.proxyFirstFallbackGroups || []).length} fallback groups prefer proxy`
+        : proxyFirstFailures.join("; "),
+    ),
+  );
+
   const autoFailures = [];
   for (const name of expectations.autoGroups || []) {
     const group = proxies[name];
