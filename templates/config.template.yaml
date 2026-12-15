@@ -291,7 +291,7 @@ proxy-groups:
 
   - name: "🐱 GitHub"
     type: fallback
-    proxies: [DIRECT, "🎯 节点选择"]
+    proxies: ["🎯 节点选择", DIRECT]
     url: "https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore"
     interval: 60
     lazy: false
@@ -300,16 +300,16 @@ proxy-groups:
 
   - name: "🎮 Steam"
     type: fallback
-    proxies: [DIRECT, "🎯 节点选择"]
+    proxies: ["🎯 节点选择", DIRECT]
     url: "https://store.steampowered.com/robots.txt"
     interval: 60
     lazy: false
     timeout: 5000
     max-failed-times: 2
 
-  - name: "🚀 直连优先"
+  - name: "🚀 稳定优先"
     type: fallback
-    proxies: [DIRECT, "🎯 节点选择"]
+    proxies: ["🎯 节点选择", DIRECT]
     url: "https://registry.npmjs.org/-/ping"
     interval: 60
     lazy: false
@@ -549,8 +549,8 @@ rule-providers:
       - "+.steamusercontent.com"
       - "+.steamcontent.com"
 
-  # Direct-preferred domains
-  direct_preferred:
+  # Stable-preferred domains
+  preferred_domains:
     type: inline
     behavior: domain
     format: yaml
@@ -660,10 +660,10 @@ rules:
   - RULE-SET,apple_services,🍎 苹果服务
   - RULE-SET,microsoft_cdn_non_ip,DIRECT
   - RULE-SET,microsoft_non_ip,Ⓜ️ 微软服务
-  - RULE-SET,notion_direct,DIRECT
+  - RULE-SET,notion_direct,🚀 稳定优先
   - RULE-SET,cloudflare_direct,DIRECT
   - RULE-SET,steam_direct,🎮 Steam
-  - RULE-SET,direct_preferred,🚀 直连优先
+  - RULE-SET,preferred_domains,🚀 稳定优先
 
   # General domains
   - RULE-SET,cn_domains,DIRECT
