@@ -182,6 +182,8 @@ FilterJP: &FilterJP "^(?=.*(🇯🇵|日|JP|Japan|Tokyo|Osaka))(?!.*(回国|校�
 FilterSG: &FilterSG "^(?=.*(🇸🇬|新|SG|Singapore))(?!.*(回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
 FilterUS: &FilterUS "^(?=.*(🇺🇸|美|US|United States))(?!.*(回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
 FilterKR: &FilterKR "^(?=.*(🇰🇷|韩|KR|Korea))(?!.*(回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
+FilterEU: &FilterEU "^(?=.*(🇬🇧|🇩🇪|🇫🇷|英|德|法|UK|GB|Germany|France|Frankfurt|London|Paris))(?!.*(回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
+FilterSA: &FilterSA "^(?=.*(🇧🇷|巴西|Brazil))(?!.*(回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
 
 # ── Proxy providers ───────────────────────────────────────────
 proxy-providers:
@@ -197,7 +199,7 @@ proxy-groups:
   - name: "🌐 智能选择"
     type: select
     proxies:
-      ["🇭🇰 香港", "🇸🇬 新加坡", "🇯🇵 日本", "🇺🇸 美国", "🇰🇷 韩国", "🇹🇼 台湾"]
+      ["🇭🇰 香港", "🇸🇬 新加坡", "🇯🇵 日本", "🇺🇸 美国", "🇰🇷 韩国", "🇹🇼 台湾", "🇪🇺 欧洲", "🌎 南美"]
 
   - { name: "✋ 手动选择", <<: *g_select }
 
@@ -215,11 +217,29 @@ proxy-groups:
 
   - name: "🍎 苹果服务"
     type: select
-    proxies: [DIRECT, "🎯 节点选择", "🇭🇰 香港"]
+    proxies: ["🍎 苹果-直连优先", DIRECT, "🎯 节点选择", "🇭🇰 香港"]
 
   - name: "Ⓜ️ 微软服务"
     type: select
-    proxies: [DIRECT, "🎯 节点选择", "🇭🇰 香港", "🇺🇸 美国"]
+    proxies: ["Ⓜ️ 微软-直连优先", DIRECT, "🎯 节点选择", "🇭🇰 香港", "🇺🇸 美国"]
+
+  - name: "🍎 苹果-直连优先"
+    type: fallback
+    proxies: [DIRECT, "🎯 节点选择"]
+    url: "https://captive.apple.com/hotspot-detect.html"
+    interval: 60
+    lazy: false
+    timeout: 5000
+    max-failed-times: 2
+
+  - name: "Ⓜ️ 微软-直连优先"
+    type: fallback
+    proxies: [DIRECT, "🎯 节点选择"]
+    url: "https://www.microsoft.com/robots.txt"
+    interval: 60
+    lazy: false
+    timeout: 5000
+    max-failed-times: 2
 
   - name: "🛡️ 广告拦截"
     type: select
@@ -275,6 +295,13 @@ proxy-groups:
   - name: "🇹🇼 台湾"
     type: select
     proxies: ["🇹🇼 台湾-自动", "🇹🇼 台湾-回退", "🇹🇼 台湾-均衡"]
+  # Continent groups
+  - name: "🇪🇺 欧洲"
+    type: select
+    proxies: ["🇪🇺 欧洲-自动", "🇪🇺 欧洲-回退", "🇪🇺 欧洲-均衡"]
+  - name: "🌎 南美"
+    type: select
+    proxies: ["🌎 南美-自动", "🌎 南美-回退", "🌎 南美-均衡"]
 
   - { name: "🇭🇰 香港-自动", <<: *g_urltest, filter: *FilterHK }
   - { name: "🇸🇬 新加坡-自动", <<: *g_urltest, filter: *FilterSG }
@@ -282,6 +309,8 @@ proxy-groups:
   - { name: "🇺🇸 美国-自动", <<: *g_urltest, filter: *FilterUS }
   - { name: "🇰🇷 韩国-自动", <<: *g_urltest, filter: *FilterKR }
   - { name: "🇹🇼 台湾-自动", <<: *g_urltest, filter: *FilterTW }
+  - { name: "🇪🇺 欧洲-自动", <<: *g_urltest, filter: *FilterEU }
+  - { name: "🌎 南美-自动", <<: *g_urltest, filter: *FilterSA }
 
   - { name: "🇭🇰 香港-回退", <<: *g_fallback, filter: *FilterHK }
   - { name: "🇸🇬 新加坡-回退", <<: *g_fallback, filter: *FilterSG }
@@ -289,6 +318,8 @@ proxy-groups:
   - { name: "🇺🇸 美国-回退", <<: *g_fallback, filter: *FilterUS }
   - { name: "🇰🇷 韩国-回退", <<: *g_fallback, filter: *FilterKR }
   - { name: "🇹🇼 台湾-回退", <<: *g_fallback, filter: *FilterTW }
+  - { name: "🇪🇺 欧洲-回退", <<: *g_fallback, filter: *FilterEU }
+  - { name: "🌎 南美-回退", <<: *g_fallback, filter: *FilterSA }
 
   - { name: "🇭🇰 香港-均衡", <<: *g_balance, filter: *FilterHK }
   - { name: "🇸🇬 新加坡-均衡", <<: *g_balance, filter: *FilterSG }
@@ -296,6 +327,8 @@ proxy-groups:
   - { name: "🇺🇸 美国-均衡", <<: *g_balance, filter: *FilterUS }
   - { name: "🇰🇷 韩国-均衡", <<: *g_balance, filter: *FilterKR }
   - { name: "🇹🇼 台湾-均衡", <<: *g_balance, filter: *FilterTW }
+  - { name: "🇪🇺 欧洲-均衡", <<: *g_balance, filter: *FilterEU }
+  - { name: "🌎 南美-均衡", <<: *g_balance, filter: *FilterSA }
 
 # ── Rule providers ────────────────────────────────────────────
 rule-providers:
@@ -549,6 +582,9 @@ rule-providers:
 # - https://github.com/HenryChiao/MIHOMO_YAMLS/wiki
 #
 rules:
+  # Explicit proxy overrides
+  - DOMAIN,about.gitlab.com,🎯 节点选择
+  - DOMAIN,marketplace.visualstudio.com,🎯 节点选择
   # Custom rule sets
   - RULE-SET,cn_domains,DIRECT
   - RULE-SET,notion_direct,DIRECT
