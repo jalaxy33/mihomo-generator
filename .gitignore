@@ -1,0 +1,9 @@
+config.yaml
+subscriptions.json
+proxy_providers/
+rule_set/
+cache.db
+*.bak
+*.log
+.DS_Store
+node_modules/

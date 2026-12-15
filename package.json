@@ -1,0 +1,17 @@
+{
+  "name": "mihomo-template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "generate-mihomo-config": "./bin/generate-config.js"
+  },
+  "scripts": {
+    "setup": "node bin/generate-config.js",
+    "generate": "node bin/generate-config.js -s subscriptions.json -o config.yaml",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
