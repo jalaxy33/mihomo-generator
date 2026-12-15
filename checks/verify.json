@@ -7,7 +7,7 @@
     "china_ip",
     "cloudflare_direct",
     "cn_domains",
-    "dev_direct",
+    "direct_preferred",
     "direct_ip",
     "direct_non_ip",
     "domestic_ip",
@@ -96,7 +96,7 @@
     "🐟 漏网之鱼",
     "🐱 GitHub",
     "🎮 Steam",
-    "🧑‍💻 开发服务",
+    "🚀 直连优先",
     "🇭🇰 香港",
     "🇸🇬 新加坡",
     "🇯🇵 日本",
@@ -151,7 +151,7 @@
   "fallbackGroups": [
     "🐱 GitHub",
     "🎮 Steam",
-    "🧑‍💻 开发服务",
+    "🚀 直连优先",
     "🍎 苹果-直连优先",
     "Ⓜ️ 微软-直连优先"
   ],
@@ -409,6 +409,24 @@
       "id": "ai-google",
       "category": "ai",
       "url": "https://ai.google/",
+      "type": "http",
+      "expect": {
+        "status": [200]
+      }
+    },
+    {
+      "id": "pi-home",
+      "category": "direct",
+      "url": "https://pi.dev/",
+      "type": "http",
+      "expect": {
+        "status": [200]
+      }
+    },
+    {
+      "id": "pi-radius",
+      "category": "direct",
+      "url": "https://radius.earendil.com/",
       "type": "http",
       "expect": {
         "status": [200]
