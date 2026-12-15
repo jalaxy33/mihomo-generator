@@ -1,14 +1,17 @@
-# mihomo-template
+# mihomo-generator
 
 Generate `config.yaml` from the public template and your private subscription URLs.
-Requires Node.js 18 or newer; no npm dependencies.
+
+## Requirements
+
+- Node.js 18 or newer
 
 ## Quick start
 
 Run without arguments in the directory where you want `config.yaml`:
 
 ```sh
-node bin/generate-config.js
+./bin/generate-config
 ```
 
 It prompts for provider names and URLs, then:
@@ -21,7 +24,7 @@ By default the only file written is `./config.yaml`.
 To reuse a saved `subscriptions.json` non-interactively:
 
 ```sh
-node bin/generate-config.js -s subscriptions.json -o config.yaml
+./bin/generate-config -s subscriptions.json -o config.yaml
 mihomo -t -f config.yaml
 ```
 
@@ -44,8 +47,8 @@ Provider names support Unicode (for example Chinese) but not whitespace, quotes,
 ## Options and shortcuts
 
 ```sh
-node bin/generate-config.js --check                 # validate with mihomo -t before writing
-node bin/generate-config.js -s my-subs.json -o out.yaml
+./bin/generate-config --check                 # validate with mihomo -t before writing
+./bin/generate-config -s my-subs.json -o out.yaml
 
 npm run setup                                       # interactive mode (no arguments)
 npm run generate                                    # use ./subscriptions.json
@@ -65,12 +68,12 @@ generate-mihomo-config
 
 ```sh
 git pull --ff-only
-node bin/generate-config.js --check
+./bin/generate-config --check
 ```
 
 ## Windows
 
-Run the same `node` or `npm` commands in PowerShell or cmd, then copy `config.yaml` into your client's config directory or import it as a local profile and restart the client.
+Run `node bin/generate-config` or the `npm` commands in PowerShell or cmd, then copy `config.yaml` into your client's config directory or import it as a local profile and restart the client.
 
 ## Docs
 

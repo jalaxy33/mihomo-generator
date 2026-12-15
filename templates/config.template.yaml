@@ -5,7 +5,7 @@
 # Source: https://github.com/HenryChiao/MIHOMO_YAMLS/wiki/
 #
 # This file is a public template. Do not put subscription URLs here.
-# Run node bin/generate-config.js to generate config.yaml from subscriptions.json.
+# Run ./bin/generate-config to generate config.yaml from subscriptions.json.
 # See README.md and docs/ for setup and deployment instructions.
 
 

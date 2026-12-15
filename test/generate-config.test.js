@@ -10,12 +10,12 @@ const SCRIPT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
   "bin",
-  "generate-config.js",
+  "generate-config",
 );
 const MARKER = "  # __PROXY_PROVIDERS__";
 
 function makeWorkspace(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mihomo-template-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mihomo-generator-test-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return {
     dir,

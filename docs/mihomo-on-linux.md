@@ -16,7 +16,7 @@ sudo pacman -S mihomo
 ```sh
 cp subscriptions.example.json subscriptions.json
 # Fill in your subscription URLs in subscriptions.json
-node bin/generate-config.js --check
+./bin/generate-config --check
 sudo install -Dm640 config.yaml /etc/mihomo/config.yaml
 ```
 
@@ -73,7 +73,7 @@ sudo systemctl disable mihomo
 
 ```sh
 git pull --ff-only
-node bin/generate-config.js --check
+./bin/generate-config --check
 sudo install -Dm640 config.yaml /etc/mihomo/config.yaml
 sudo systemctl restart mihomo
 ```

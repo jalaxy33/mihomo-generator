@@ -13,7 +13,7 @@ const PROJECT_ROOT = path.resolve(
 );
 
 function usage() {
-  return `Usage: node bin/generate-config.js [options]
+  return `Usage: node bin/generate-config [options]
 
 With no arguments, runs interactively and writes config.yaml to the current
 directory. It asks whether to save subscriptions.json (default: no) and whether
@@ -140,7 +140,7 @@ async function runInteractive(options) {
   const entries = {};
   let outputPath = options.output;
   try {
-    console.log(colors.bold(colors.cyan("mihomo-template")));
+    console.log(colors.bold(colors.cyan("mihomo-generator")));
     console.log(colors.dim("Enter subscriptions; leave the name blank to finish."));
     console.log();
     while (true) {
