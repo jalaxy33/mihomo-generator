@@ -2,6 +2,7 @@
   "name": "mihomo-generator",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "bin": {
     "generate-mihomo-config": "./bin/generate-config"
