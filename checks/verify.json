@@ -27,7 +27,8 @@
     "stream_ip",
     "stream_non_ip",
     "telegram_ip",
-    "telegram_non_ip"
+    "telegram_non_ip",
+    "google_ai"
   ],
   "ruleOrder": [
     {
@@ -69,6 +70,14 @@
     {
       "before": "RuleSet:china_ip",
       "after": "GeoIP:cn"
+    },
+    {
+      "before": "RuleSet:google_ai",
+      "after": "RuleSet:ai_non_ip"
+    },
+    {
+      "before": "RuleSet:google_ai",
+      "after": "RuleSet:global_non_ip"
     }
   ],
   "requiredGroups": [
@@ -100,11 +109,7 @@
     "⚡ 流媒体-自动",
     "✈️ 电报-兜底"
   ],
-  "allowEmptyGroups": [
-    "🇰🇷 韩国-自动",
-    "🇰🇷 韩国-回退",
-    "🇰🇷 韩国-均衡"
-  ],
+  "allowEmptyGroups": ["🇰🇷 韩国-自动", "🇰🇷 韩国-回退", "🇰🇷 韩国-均衡"],
   "restrictedGroups": {
     "🤖 AI 服务": {
       "allowed": [
@@ -150,10 +155,7 @@
     "🍎 苹果-直连优先",
     "Ⓜ️ 微软-直连优先"
   ],
-  "autoGroups": [
-    "⚡ 自动选择",
-    "⚡ 流媒体-自动"
-  ],
+  "autoGroups": ["⚡ 自动选择", "⚡ 流媒体-自动"],
   "probes": [
     {
       "id": "ai-chatgpt-trace",
@@ -161,19 +163,8 @@
       "url": "https://chatgpt.com/cdn-cgi/trace",
       "type": "cloudflare-trace",
       "expect": {
-        "status": [
-          200
-        ],
-        "loc": [
-          "US",
-          "JP",
-          "SG",
-          "TW",
-          "DE",
-          "FR",
-          "GB",
-          "BR"
-        ]
+        "status": [200],
+        "loc": ["US", "JP", "SG", "TW", "DE", "FR", "GB", "BR"]
       }
     },
     {
@@ -182,19 +173,8 @@
       "url": "https://claude.ai/cdn-cgi/trace",
       "type": "cloudflare-trace",
       "expect": {
-        "status": [
-          200
-        ],
-        "loc": [
-          "US",
-          "JP",
-          "SG",
-          "TW",
-          "DE",
-          "FR",
-          "GB",
-          "BR"
-        ]
+        "status": [200],
+        "loc": ["US", "JP", "SG", "TW", "DE", "FR", "GB", "BR"]
       }
     },
     {
@@ -203,19 +183,8 @@
       "url": "https://api.openai.com/cdn-cgi/trace",
       "type": "cloudflare-trace",
       "expect": {
-        "status": [
-          200
-        ],
-        "loc": [
-          "US",
-          "JP",
-          "SG",
-          "TW",
-          "DE",
-          "FR",
-          "GB",
-          "BR"
-        ]
+        "status": [200],
+        "loc": ["US", "JP", "SG", "TW", "DE", "FR", "GB", "BR"]
       }
     },
     {
@@ -224,9 +193,7 @@
       "url": "https://api.openai.com/v1/models",
       "type": "http",
       "expect": {
-        "status": [
-          401
-        ],
+        "status": [401],
         "bodyIncludes": "Missing bearer authentication"
       }
     },
@@ -236,21 +203,8 @@
       "url": "https://www.netflix.com/",
       "type": "netflix-region",
       "expect": {
-        "status": [
-          302
-        ],
-        "regions": [
-          "hk",
-          "tw",
-          "jp",
-          "sg",
-          "us",
-          "gb",
-          "uk",
-          "de",
-          "fr",
-          "br"
-        ]
+        "status": [302],
+        "regions": ["hk", "tw", "jp", "sg", "us", "gb", "uk", "de", "fr", "br"]
       }
     },
     {
@@ -260,9 +214,7 @@
       "type": "http",
       "method": "HEAD",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -271,9 +223,7 @@
       "url": "https://www.disneyplus.com/favicon.ico",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -282,9 +232,7 @@
       "url": "https://web.telegram.org/",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -293,9 +241,7 @@
       "url": "https://api.telegram.org/",
       "type": "http",
       "expect": {
-        "status": [
-          302
-        ],
+        "status": [302],
         "locationIncludes": "core.telegram.org/bots"
       }
     },
@@ -305,10 +251,7 @@
       "url": "https://api.github.com/",
       "type": "http",
       "expect": {
-        "status": [
-          200,
-          403
-        ]
+        "status": [200, 403]
       }
     },
     {
@@ -318,9 +261,7 @@
       "type": "http",
       "retries": 2,
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -329,9 +270,7 @@
       "url": "https://registry.npmjs.org/-/ping",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -340,9 +279,7 @@
       "url": "https://pypi.org/",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -351,9 +288,7 @@
       "url": "https://registry.gitlab.com/v2/",
       "type": "http",
       "expect": {
-        "status": [
-          401
-        ],
+        "status": [401],
         "bodyIncludes": "UNAUTHORIZED"
       }
     },
@@ -363,9 +298,7 @@
       "url": "https://store.steampowered.com/robots.txt",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -374,9 +307,7 @@
       "url": "https://captive.apple.com/hotspot-detect.html",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ],
+        "status": [200],
         "bodyIncludes": "Success"
       }
     },
@@ -386,9 +317,7 @@
       "url": "https://www.microsoft.com/robots.txt",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -397,9 +326,7 @@
       "url": "https://antigravity.google/",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ],
+        "status": [200],
         "bodyIncludes": "Google Antigravity"
       }
     },
@@ -409,9 +336,7 @@
       "url": "https://antigravity-unleash.goog/",
       "type": "http",
       "expect": {
-        "status": [
-          404
-        ]
+        "status": [404]
       }
     },
     {
@@ -420,9 +345,7 @@
       "url": "https://gemini.google.com/",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -431,9 +354,7 @@
       "url": "https://aistudio.google.com/",
       "type": "http",
       "expect": {
-        "status": [
-          302
-        ],
+        "status": [302],
         "locationIncludes": "aistudio.google.com/welcome"
       }
     },
@@ -443,9 +364,7 @@
       "url": "https://generativelanguage.googleapis.com/v1beta/models",
       "type": "http",
       "expect": {
-        "status": [
-          403
-        ],
+        "status": [403],
         "bodyIncludes": "PERMISSION_DENIED"
       }
     },
@@ -455,9 +374,7 @@
       "url": "https://jules.google.com/",
       "type": "http",
       "expect": {
-        "status": [
-          200
-        ]
+        "status": [200]
       }
     },
     {
@@ -466,10 +383,35 @@
       "url": "https://notebooklm.google.com/",
       "type": "http",
       "expect": {
-        "status": [
-          301
-        ],
+        "status": [301],
         "locationIncludes": "notebook.google.com"
+      }
+    },
+    {
+      "id": "ai-notebook",
+      "category": "ai",
+      "url": "https://notebook.google.com/",
+      "type": "http",
+      "expect": {
+        "status": [200]
+      }
+    },
+    {
+      "id": "ai-labs",
+      "category": "ai",
+      "url": "https://labs.google/",
+      "type": "http",
+      "expect": {
+        "status": [200]
+      }
+    },
+    {
+      "id": "ai-google",
+      "category": "ai",
+      "url": "https://ai.google/",
+      "type": "http",
+      "expect": {
+        "status": [200]
       }
     }
   ],
