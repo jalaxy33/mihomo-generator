@@ -2,8 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { colors } from "../colors.js";
-import { fetchMihomoState, runApiChecks, warmupGroups } from "./api.js";
+import {
+  checkActiveGroups,
+  fetchMihomoState,
+  fetchProxies,
+  runApiChecks,
+  warmupGroups,
+} from "./api.js";
 import { lookupIpInfo, runProbes } from "./probes.js";
+import { runQualityProbes, runSpeedTests } from "./quality.js";
 
 const PROJECT_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -28,6 +35,7 @@ Options:
   --checks FILE      Verification definition file (default: checks/verify.json)
   --timeout MS       Per-request timeout in milliseconds (default: 8000)
   --offline          Run API/rule/group checks only; skip egress probes
+  --quality          Run multi-sample latency/jitter checks and download speed tests
   --deep             Query additional IP info for exit IPs (ip-api.com / ipwho.is)
   --json             Print machine-readable JSON
   -h, --help         Show this help
@@ -48,6 +56,7 @@ function parseArgs(argv) {
     checks: path.join(PROJECT_ROOT, "checks", "verify.json"),
     timeoutMs: 8000,
     offline: false,
+    quality: false,
     deep: false,
     json: false,
     help: false,
@@ -78,6 +87,8 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === "--offline") {
       options.offline = true;
+    } else if (arg === "--quality") {
+      options.quality = true;
     } else if (arg === "--deep") {
       options.deep = true;
     } else if (arg === "--json") {
@@ -201,12 +212,21 @@ export async function main() {
     const checks = runApiChecks(state, expectations);
 
     if (options.offline) {
+      checks.push(checkActiveGroups(state.proxies, expectations));
       checks.push({
         id: "egress-probes",
         category: "egress",
         status: "skip",
         detail: "skipped by --offline",
       });
+      if (options.quality) {
+        checks.push({
+          id: "quality-checks",
+          category: "quality",
+          status: "skip",
+          detail: "skipped by --offline",
+        });
+      }
     } else {
       const warmup = await warmupGroups(
         options.controller,
@@ -222,11 +242,40 @@ export async function main() {
           detail: warmup.detail,
         });
       }
+      const activeProxies = await fetchProxies(
+        options.controller,
+        options.secret,
+        options.timeoutMs,
+      ).catch(() => state.proxies);
+      checks.push(checkActiveGroups(activeProxies, expectations));
       const probeResults = await runProbes(expectations.probes, {
         proxyUrl: options.proxy,
         timeoutMs: options.timeoutMs,
+        defaultWarnMs: expectations.probeWarnMs ?? 2000,
+        warnMsByCategory: expectations.probeWarnMsByCategory,
       });
       checks.push(...probeResults);
+      if (options.quality) {
+        const qualityProxies = await fetchProxies(
+          options.controller,
+          options.secret,
+          options.timeoutMs,
+        ).catch(() => activeProxies);
+        checks.push(
+          ...(await runQualityProbes(expectations.qualityProbes, {
+            proxyUrl: options.proxy,
+            timeoutMs: options.timeoutMs,
+            proxies: qualityProxies,
+          })),
+        );
+        checks.push(
+          ...(await runSpeedTests(expectations.speedTests, {
+            proxyUrl: options.proxy,
+            timeoutMs: Math.max(options.timeoutMs, 15000),
+            proxies: qualityProxies,
+          })),
+        );
+      }
       if (options.deep) {
         checks.push(...(await runDeepLookups(probeResults, options)));
       }

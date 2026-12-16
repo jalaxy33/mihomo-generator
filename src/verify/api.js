@@ -42,6 +42,11 @@ async function fetchJson(controller, path, secret, timeoutMs) {
   }
 }
 
+export async function fetchProxies(controller, secret, timeoutMs = 5000) {
+  const proxies = await fetchJson(controller, "/proxies", secret, timeoutMs);
+  return proxies.proxies || {};
+}
+
 export async function fetchMihomoState(controller, secret, timeoutMs = 5000) {
   const [version, configs, rules, providers, proxies] = await Promise.all([
     fetchJson(controller, "/version", secret, timeoutMs),
@@ -59,6 +64,38 @@ export async function fetchMihomoState(controller, secret, timeoutMs = 5000) {
   };
 }
 
+export function checkActiveGroups(proxies, expectations) {
+  const allowEmpty = new Set(expectations.allowEmptyGroups || []);
+  const degraded = [];
+  for (const name of expectations.requiredGroups || []) {
+    if (allowEmpty.has(name)) continue;
+    const visited = new Set();
+    let current = name;
+    let allowedEmptyBranch = false;
+    while (current && !visited.has(current)) {
+      if (allowEmpty.has(current)) {
+        allowedEmptyBranch = true;
+        break;
+      }
+      visited.add(current);
+      const entry = proxies[current];
+      if (!entry || !entry.now) break;
+      current = entry.now;
+    }
+    if (!allowedEmptyBranch && current === "COMPATIBLE") {
+      degraded.push(name);
+    }
+  }
+  return makeResult(
+    "groups-active",
+    "groups",
+    degraded.length === 0 ? STATUS.PASS : STATUS.FAIL,
+    degraded.length === 0
+      ? "no required groups degraded to COMPATIBLE"
+      : `degraded=${degraded.join(",")}`,
+  );
+}
+
 export async function warmupGroups(
   controller,
   secret,
@@ -67,29 +104,43 @@ export async function warmupGroups(
 ) {
   if (!Array.isArray(groups) || groups.length === 0) return null;
   const failures = [];
+  const stages = new Map();
   for (const group of groups) {
-    const query = new URLSearchParams({
-      url: group.url,
-      timeout: String(group.timeout || 5000),
-    });
-    const url = `${controller.replace(/\/$/u, "")}/group/${encodeURIComponent(group.name)}/delay?${query}`;
-    const headers = {};
-    if (secret) headers.Authorization = `Bearer ${secret}`;
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), timeoutMs);
-    try {
-      const response = await fetch(url, { headers, signal: abort.signal });
-      const body = await response.text();
-      if (!response.ok) failures.push(`${group.name}: HTTP ${response.status}`);
-      else if (body.includes('"message"'))
-        failures.push(`${group.name}: ${body.slice(0, 120)}`);
-    } catch (error) {
-      failures.push(
-        `${group.name}: ${error.name === "AbortError" ? "timeout" : error.message}`,
-      );
-    } finally {
-      clearTimeout(timer);
-    }
+    const stage = group.stage ?? 1;
+    if (!stages.has(stage)) stages.set(stage, []);
+    stages.get(stage).push(group);
+  }
+  const orderedStages = [...stages.keys()].sort((a, b) => a - b);
+
+  for (const stage of orderedStages) {
+    await Promise.all(
+      stages.get(stage).map(async (group) => {
+        const query = new URLSearchParams({
+          url: group.url,
+          timeout: String(group.timeout || 5000),
+        });
+        const url = `${controller.replace(/\/$/u, "")}/group/${encodeURIComponent(group.name)}/delay?${query}`;
+        const headers = {};
+        if (secret) headers.Authorization = `Bearer ${secret}`;
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, { headers, signal: abort.signal });
+          const body = await response.text();
+          if (!response.ok) {
+            failures.push(`${group.name}: HTTP ${response.status}`);
+          } else if (body.includes('"message"')) {
+            failures.push(`${group.name}: ${body.slice(0, 120)}`);
+          }
+        } catch (error) {
+          failures.push(
+            `${group.name}: ${error.name === "AbortError" ? "timeout" : error.message}`,
+          );
+        } finally {
+          clearTimeout(timer);
+        }
+      }),
+    );
   }
   if (failures.length > 0) {
     return { ok: false, detail: failures.join("; ") };

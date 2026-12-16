@@ -12,85 +12,155 @@ export function parseCloudflareTrace(body) {
   return fields;
 }
 
-export function parseNetflixRegion(headers) {
+export function parseNetflixRegion(headers, status, body = "") {
   const location = headers?.location;
-  if (!location) return null;
-  try {
-    const url = new URL(location, "https://www.netflix.com");
-    const match = url.pathname.match(/^\/([a-z]{2})(?:-[a-z]{2})?\/?$/iu);
-    return match ? match[1].toUpperCase() : null;
-  } catch {
-    return null;
+  if (location) {
+    try {
+      const url = new URL(location, "https://www.netflix.com");
+      const match = url.pathname.match(/^\/([a-z]{2})(?:-[a-z]{2})?\/?$/iu);
+      return match ? match[1].toUpperCase() : null;
+    } catch {
+      return null;
+    }
   }
+  // US egress serves the root homepage directly as HTTP 200 without a country redirect.
+  if (status === 200) {
+    const origin = headers?.["x-originating-url"] || "";
+    const isRootOrigin = /^https?:\/\/www\.netflix\.com\/?$/iu.test(origin);
+    if (isRootOrigin && (!body || body.includes("Netflix"))) {
+      return "US";
+    }
+  }
+  return null;
 }
 
-export function evaluateProbe(probe, response) {
+function applyTimingAndRetries(probe, result, response, meta = {}) {
+  const timing = response?.timing;
+  const attempts = meta.attempts ?? 1;
+  const retries = Math.max(0, attempts - 1);
+  const parts = [];
+  if (timing) {
+    parts.push(`ttfb=${timing.ttfbMs}ms`, `total=${timing.totalMs}ms`);
+  }
+  if (retries > 0) {
+    parts.push(`retries=${retries}`);
+  }
+
+  let status = result.status;
+  const warnings = [];
+  if (status === "pass") {
+    const warnMs =
+      probe.warnMs ??
+      meta.warnMsByCategory?.[probe.category] ??
+      meta.defaultWarnMs;
+    if (
+      timing &&
+      typeof warnMs === "number" &&
+      warnMs > 0 &&
+      timing.ttfbMs > warnMs
+    ) {
+      warnings.push(`slow: ttfb>${warnMs}ms`);
+    }
+    if (retries > 0) {
+      warnings.push(`retried=${retries}`);
+    }
+    if (warnings.length > 0) {
+      status = "warn";
+    }
+  }
+
+  const suffix = [
+    parts.length > 0 ? parts.join(" ") : "",
+    warnings.length > 0 ? `(${warnings.join("; ")})` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return {
+    ...result,
+    status,
+    detail: suffix ? `${result.detail} ${suffix}` : result.detail,
+    ...(timing ? { timing } : {}),
+    ...(attempts > 1 ? { attempts } : {}),
+  };
+}
+
+export function evaluateProbe(probe, response, meta = {}) {
   const expected = probe.expect || {};
+  const finalize = (result) =>
+    applyTimingAndRetries(probe, result, response, meta);
   if (
     Array.isArray(expected.status) &&
     !expected.status.includes(response.status)
   ) {
-    return {
+    return finalize({
       status: "fail",
       detail: `status=${response.status}, expected=${expected.status.join("/")}`,
-    };
+    });
   }
 
   if (probe.type === "cloudflare-trace") {
     const trace = parseCloudflareTrace(response.body);
     if (!trace.ip || !trace.loc) {
-      return {
+      return finalize({
         status: "fail",
         detail: `missing trace fields (status=${response.status})`,
-      };
+      });
     }
     const allowed = expected.loc || [];
     if (allowed.length > 0 && !allowed.includes(trace.loc)) {
-      return {
+      return finalize({
         status: "fail",
         detail: `loc=${trace.loc}, expected=${allowed.join("/")}, ip=${trace.ip}, colo=${trace.colo || "-"}`,
         exitIp: trace.ip,
         loc: trace.loc,
-      };
+      });
     }
-    return {
+    return finalize({
       status: "pass",
       detail: `loc=${trace.loc} colo=${trace.colo || "-"} ip=${trace.ip}`,
       exitIp: trace.ip,
       loc: trace.loc,
-    };
+    });
   }
 
   if (probe.type === "netflix-region") {
-    const region = parseNetflixRegion(response.headers);
+    const region = parseNetflixRegion(
+      response.headers,
+      response.status,
+      response.body,
+    );
     if (!region) {
-      return {
+      return finalize({
         status: "fail",
-        detail: `no region in redirect location=${response.headers?.location || "-"}`,
-      };
+        detail: `no region in redirect location=${response.headers?.location || "-"} (status=${response.status})`,
+      });
     }
     const allowed = (expected.regions || []).map((item) => item.toUpperCase());
     if (allowed.length > 0 && !allowed.includes(region)) {
-      return {
+      return finalize({
         status: "fail",
         detail: `region=${region}, expected=${allowed.join("/")}`,
         region,
-      };
+      });
     }
-    return {
+    const locationPart = response.headers?.location
+      ? ` location=${response.headers.location}`
+      : ` status=${response.status}`;
+    return finalize({
       status: "pass",
-      detail: `region=${region} location=${response.headers?.location || "-"}`,
+      detail: `region=${region}${locationPart}`,
       region,
-    };
+    });
   }
 
   if (expected.locationIncludes) {
     const location = response.headers?.location || "";
     if (!location.includes(expected.locationIncludes)) {
-      return {
+      return finalize({
         status: "fail",
         detail: `location=${location || "-"}, expected includes ${expected.locationIncludes}`,
-      };
+      });
     }
   }
 
@@ -100,57 +170,77 @@ export function evaluateProbe(probe, response) {
       : [expected.bodyIncludes];
     const missing = needles.filter((needle) => !response.body.includes(needle));
     if (missing.length > 0) {
-      return {
+      return finalize({
         status: "fail",
         detail: `body missing: ${missing.join(",")}`,
-      };
+      });
     }
   }
 
   const location = response.headers?.location
     ? ` location=${response.headers.location}`
     : "";
-  return {
+  return finalize({
     status: "pass",
     detail: `status=${response.status}${location}`,
+  });
+}
+
+async function runSingleProbe(probe, options) {
+  const { proxyUrl, timeoutMs, defaultWarnMs, warnMsByCategory } = options;
+  const maxAttempts = 1 + (probe.retries ?? 1);
+  let lastError;
+  let response;
+  let attempts = 0;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    attempts += 1;
+    try {
+      response = await requestViaProxy(proxyUrl, probe.url, {
+        timeoutMs,
+        method: probe.method || "GET",
+      });
+      lastError = undefined;
+      break;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (!response) {
+    return {
+      id: probe.id,
+      category: probe.category || "egress",
+      status: "fail",
+      detail: `${lastError?.message || "request failed"} (attempts=${attempts})`,
+      attempts,
+    };
+  }
+  const evaluated = evaluateProbe(probe, response, {
+    attempts,
+    defaultWarnMs,
+    warnMsByCategory,
+  });
+  return {
+    id: probe.id,
+    category: probe.category || "egress",
+    ...evaluated,
   };
 }
 
 export async function runProbes(probes, options) {
-  const { proxyUrl, timeoutMs } = options;
-  const results = [];
-  for (const probe of probes) {
-    const maxAttempts = 1 + (probe.retries ?? 1);
-    let lastError;
-    let response;
-    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-      try {
-        response = await requestViaProxy(proxyUrl, probe.url, {
-          timeoutMs,
-          method: probe.method || "GET",
-        });
-        lastError = undefined;
-        break;
-      } catch (error) {
-        lastError = error;
-      }
+  const concurrency = Math.max(1, options.concurrency ?? 4);
+  const results = new Array(probes.length);
+  let nextIndex = 0;
+
+  async function worker() {
+    while (nextIndex < probes.length) {
+      const current = nextIndex;
+      nextIndex += 1;
+      results[current] = await runSingleProbe(probes[current], options);
     }
-    if (!response) {
-      results.push({
-        id: probe.id,
-        category: probe.category || "egress",
-        status: "fail",
-        detail: lastError?.message || "request failed",
-      });
-      continue;
-    }
-    const evaluated = evaluateProbe(probe, response);
-    results.push({
-      id: probe.id,
-      category: probe.category || "egress",
-      ...evaluated,
-    });
   }
+
+  const workerCount = Math.min(concurrency, probes.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
   return results;
 }
 

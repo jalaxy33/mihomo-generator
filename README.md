@@ -63,6 +63,7 @@ Verify a running mihomo instance against fixed rules, groups, and egress probes:
 ```sh
 node bin/verify-config
 node bin/verify-config --offline
+node bin/verify-config --quality
 node bin/verify-config --deep
 node bin/verify-config --json
 node bin/verify-config --timeout 12000

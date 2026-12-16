@@ -78,6 +78,18 @@
     {
       "before": "RuleSet:google_ai",
       "after": "RuleSet:global_non_ip"
+    },
+    {
+      "before": "RuleSet:steam_direct",
+      "after": "GeoSite:steam"
+    },
+    {
+      "before": "GeoSite:steam",
+      "after": "RuleSet:global_non_ip"
+    },
+    {
+      "before": "GeoSite:youtube",
+      "after": "RuleSet:stream_non_ip"
     }
   ],
   "requiredGroups": [
@@ -96,6 +108,7 @@
     "🐟 漏网之鱼",
     "🐱 GitHub",
     "🎮 Steam",
+    "🎮 Steam-代理优先",
     "🚀 稳定优先",
     "🇭🇰 香港",
     "🇸🇬 新加坡",
@@ -141,9 +154,9 @@
     "✈️ 电报消息": {
       "allowed": [
         "✈️ 电报-兜底",
-        "🇯🇵 日本",
         "🇸🇬 新加坡",
         "🇭🇰 香港",
+        "🇯🇵 日本",
         "🇺🇸 美国",
         "🇹🇼 台湾",
         "🇪🇺 欧洲",
@@ -243,6 +256,7 @@
       "type": "netflix-region",
       "expect": {
         "status": [
+          200,
           302
         ],
         "regions": [
@@ -372,6 +386,29 @@
         "status": [
           200
         ]
+      }
+    },
+    {
+      "id": "steam-community",
+      "category": "steam",
+      "url": "https://steamcommunity.com/robots.txt",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "steam-api",
+      "category": "steam",
+      "url": "https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ],
+        "bodyIncludes": "servertime"
       }
     },
     {
@@ -544,9 +581,9 @@
       "🌎 南美"
     ],
     "✈️ 电报-兜底": [
-      "🇯🇵 日本",
       "🇸🇬 新加坡",
       "🇭🇰 香港",
+      "🇯🇵 日本",
       "🇺🇸 美国",
       "🇹🇼 台湾",
       "🇪🇺 欧洲",
@@ -555,14 +592,188 @@
   },
   "warmupGroups": [
     {
+      "name": "⚡ 最快节点",
+      "url": "https://www.gstatic.com/generate_204",
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
       "name": "⚡ 流媒体-自动",
       "url": "https://www.netflix.com/",
-      "timeout": 5000
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
+      "name": "🇭🇰 香港-自动",
+      "url": "https://www.gstatic.com/generate_204",
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
+      "name": "🇸🇬 新加坡-自动",
+      "url": "https://www.gstatic.com/generate_204",
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
+      "name": "🇯🇵 日本-自动",
+      "url": "https://www.gstatic.com/generate_204",
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
+      "name": "🇹🇼 台湾-自动",
+      "url": "https://www.gstatic.com/generate_204",
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
+      "name": "🇺🇸 美国-自动",
+      "url": "https://www.gstatic.com/generate_204",
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
+      "name": "🇪🇺 欧洲-自动",
+      "url": "https://www.gstatic.com/generate_204",
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
+      "name": "🌎 南美-自动",
+      "url": "https://www.gstatic.com/generate_204",
+      "timeout": 5000,
+      "stage": 1
+    },
+    {
+      "name": "🤖 AI-兜底",
+      "url": "https://chatgpt.com/cdn-cgi/trace",
+      "timeout": 5000,
+      "stage": 2
+    },
+    {
+      "name": "✈️ 电报-兜底",
+      "url": "https://api.telegram.org/",
+      "timeout": 5000,
+      "stage": 2
     }
   ],
   "proxyFirstFallbackGroups": [
     "🐱 GitHub",
-    "🎮 Steam",
+    "🎮 Steam-代理优先",
     "🚀 稳定优先"
+  ],
+  "probeWarnMs": 2000,
+  "probeWarnMsByCategory": {
+    "ai": 2500
+  },
+  "qualityProbes": [
+    {
+      "id": "quality-proxy",
+      "group": "🎯 节点选择",
+      "url": "https://www.gstatic.com/generate_204",
+      "samples": 5,
+      "expect": {
+        "status": [
+          204
+        ]
+      },
+      "warnP50Ms": 800,
+      "warnJitterMs": 250,
+      "failLossPct": 40
+    },
+    {
+      "id": "quality-ai",
+      "group": "🤖 AI 服务",
+      "url": "https://chatgpt.com/cdn-cgi/trace",
+      "samples": 5,
+      "expect": {
+        "status": [
+          200
+        ]
+      },
+      "warnP50Ms": 2200,
+      "warnJitterMs": 400,
+      "failLossPct": 40
+    },
+    {
+      "id": "quality-stream",
+      "group": "📹 流媒体",
+      "url": "https://www.disneyplus.com/favicon.ico",
+      "samples": 5,
+      "expect": {
+        "status": [
+          200
+        ]
+      },
+      "warnP50Ms": 1000,
+      "warnJitterMs": 300,
+      "failLossPct": 40
+    },
+    {
+      "id": "quality-steam",
+      "group": "🎮 Steam",
+      "url": "https://store.steampowered.com/robots.txt",
+      "samples": 5,
+      "expect": {
+        "status": [
+          200
+        ]
+      },
+      "warnP50Ms": 1000,
+      "warnJitterMs": 300,
+      "failLossPct": 40
+    },
+    {
+      "id": "quality-github",
+      "group": "🐱 GitHub",
+      "url": "https://api.github.com/",
+      "samples": 5,
+      "expect": {
+        "status": [
+          200,
+          403
+        ]
+      },
+      "warnP50Ms": 1000,
+      "warnJitterMs": 300,
+      "failLossPct": 40
+    },
+    {
+      "id": "quality-direct",
+      "group": "DIRECT",
+      "url": "https://connect.rom.miui.com/generate_204",
+      "samples": 5,
+      "expect": {
+        "status": [
+          204
+        ]
+      },
+      "warnP50Ms": 600,
+      "warnJitterMs": 200,
+      "failLossPct": 40
+    }
+  ],
+  "speedTests": [
+    {
+      "id": "speed-proxy",
+      "group": "🎯 节点选择",
+      "url": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb",
+      "bytes": 5242880,
+      "useRange": true,
+      "warnMbps": 10,
+      "failMbps": 1,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "speed-direct",
+      "group": "DIRECT",
+      "url": "https://speed.cloudflare.com/__down?bytes=5242880",
+      "bytes": 5242880,
+      "useRange": false,
+      "warnMbps": 10,
+      "failMbps": 1,
+      "timeoutMs": 20000
+    }
   ]
 }
