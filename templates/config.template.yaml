@@ -616,17 +616,21 @@ rule-providers:
       - "radius.earendil.com"
       - "earendil.com"
 
-  # Google AI 补充域名
+  # Google AI 补充与订阅/支付域名
   google_ai:
     type: inline
     behavior: domain
     format: yaml
     payload:
-      - "notebook.google.com"
-      - "notebook.google"
-      - "labs.google"
-      - "labs.google.com"
+      # 入口补充（geosite:google-gemini 未收录）
       - "ai.google"
+      - "aistudio.google"
+      - "+.stitch.google.com"
+      # Google One / AI Pro / Ultra 订阅与支付
+      - "+.one.google.com"
+      - "+.payments.google.com"
+      - "+.pay.google.com"
+      - "+.wallet.google.com"
 
   # 需要直连的自定义规则
   direct_ip:
@@ -695,6 +699,7 @@ rules:
   # 服务路由
   - RULE-SET,github_direct,🐱 GitHub
   - RULE-SET,google_ai,🤖 AI 服务
+  - GEOSITE,google-gemini,🤖 AI 服务
   - RULE-SET,ai_non_ip,🤖 AI 服务
   - RULE-SET,telegram_non_ip,✈️ 电报消息
   - GEOSITE,youtube,🎯 节点选择
