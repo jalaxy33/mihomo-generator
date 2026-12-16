@@ -2,8 +2,6 @@
 # Mihomo 配置模板 - 启用 TUN 透明代理
 # ══════════════════════════════════════════════════════════════
 
-# 来源：https://github.com/HenryChiao/MIHOMO_YAMLS/wiki/
-#
 # 本文件为公开配置模板，请勿在此填入订阅链接。
 # 请运行 ./bin/generate-config 从 subscriptions.json 生成 config.yaml。
 # 安装与部署说明见 README.md 与 docs/。
@@ -15,7 +13,7 @@ mode: rule
 log-level: warning
 ipv6: false
 find-process-mode: strict
-unified-delay: true
+unified-delay: false
 tcp-concurrent: true
 client-fingerprint: chrome
 keep-alive-interval: 30
@@ -171,6 +169,7 @@ FilterKR: &FilterKR "^(?=.*(🇰🇷|韩|KR|Korea))(?!.*(回国|校园|剩余|�
 FilterEU: &FilterEU "^(?=.*(🇬🇧|🇩🇪|🇫🇷|英|德|法|UK|GB|Germany|France|Frankfurt|London|Paris))(?!.*(回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
 FilterSA: &FilterSA "^(?=.*(🇧🇷|巴西|Brazil))(?!.*(回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
 FilterAsia: &FilterAsia "^(?=.*(🇭🇰|🇹🇼|🇯🇵|🇸🇬|港|台|日|新|HK|TW|JP|SG|Hong Kong|Taiwan|Japan|Tokyo|Osaka|Singapore))(?!.*(回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
+FilterAsiaNoHK: &FilterAsiaNoHK "^(?=.*(🇹🇼|🇯🇵|🇸🇬|台|日|新|TW|JP|SG|Taiwan|Japan|Tokyo|Osaka|Singapore))(?!.*(🇭🇰|港|HK|Hong Kong|回国|校园|剩余|到期|官网|客服|订阅|节点|过期)).*$"
 
 # ── 代理提供者 ────────────────────────────────────────────────
 proxy-providers:
@@ -230,14 +229,14 @@ proxy-groups:
 
   - name: "⚡ 流媒体-自动"
     type: url-test
-    url: "https://www.netflix.com/"
+    url: "https://www.gstatic.com/generate_204"
     interval: 300
     lazy: false
     tolerance: 30
     timeout: 5000
     max-failed-times: 3
     include-all: true
-    filter: *FilterAsia
+    filter: *FilterAsiaNoHK
 
   - name: "✈️ 电报消息"
     type: select
@@ -703,6 +702,7 @@ rules:
   - RULE-SET,ai_non_ip,🤖 AI 服务
   - RULE-SET,telegram_non_ip,✈️ 电报消息
   - GEOSITE,youtube,🎯 节点选择
+  - GEOSITE,tiktok,📹 流媒体
   - RULE-SET,stream_non_ip,📹 流媒体
   - RULE-SET,apple_cdn,DIRECT
   - RULE-SET,apple_cn_non_ip,DIRECT
