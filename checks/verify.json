@@ -80,6 +80,10 @@
       "after": "RuleSet:global_non_ip"
     },
     {
+      "before": "GeoSite:google-gemini",
+      "after": "RuleSet:global_non_ip"
+    },
+    {
       "before": "RuleSet:steam_direct",
       "after": "GeoSite:steam"
     },
@@ -545,6 +549,30 @@
       "expect": {
         "status": [
           200
+        ]
+      }
+    },
+    {
+      "id": "ai-google-one",
+      "category": "ai",
+      "url": "https://one.google.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200,
+          302
+        ]
+      }
+    },
+    {
+      "id": "ai-google-payments",
+      "category": "ai",
+      "url": "https://payments.google.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200,
+          302
         ]
       }
     },
