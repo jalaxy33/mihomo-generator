@@ -94,6 +94,14 @@
     {
       "before": "GeoSite:youtube",
       "after": "RuleSet:stream_non_ip"
+    },
+    {
+      "before": "GeoSite:tiktok",
+      "after": "RuleSet:stream_non_ip"
+    },
+    {
+      "before": "GeoSite:tiktok",
+      "after": "GeoSite:cn"
     }
   ],
   "requiredGroups": [
@@ -293,6 +301,17 @@
       "id": "stream-disney",
       "category": "stream",
       "url": "https://www.disneyplus.com/favicon.ico",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "stream-tiktok",
+      "category": "stream",
+      "url": "https://www.tiktok.com/",
       "type": "http",
       "expect": {
         "status": [
@@ -627,7 +646,7 @@
     },
     {
       "name": "⚡ 流媒体-自动",
-      "url": "https://www.netflix.com/",
+      "url": "https://www.gstatic.com/generate_204",
       "timeout": 5000,
       "stage": 1
     },
