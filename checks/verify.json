@@ -72,6 +72,14 @@
       "after": "GeoIP:cn"
     },
     {
+      "before": "GeoIP:cn",
+      "after": "GeoIP:us"
+    },
+    {
+      "before": "IPCIDR:8.8.8.8/32",
+      "after": "GeoIP:us"
+    },
+    {
       "before": "RuleSet:google_ai",
       "after": "RuleSet:ai_non_ip"
     },
@@ -81,6 +89,14 @@
     },
     {
       "before": "GeoSite:google-gemini",
+      "after": "RuleSet:global_non_ip"
+    },
+    {
+      "before": "GeoSite:google-play",
+      "after": "RuleSet:global_non_ip"
+    },
+    {
+      "before": "DomainSuffix:stripe.com",
       "after": "RuleSet:global_non_ip"
     },
     {
@@ -587,6 +603,18 @@
       "id": "ai-google-payments",
       "category": "ai",
       "url": "https://payments.google.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200,
+          302
+        ]
+      }
+    },
+    {
+      "id": "ai-google-play",
+      "category": "ai",
+      "url": "https://play.google.com/",
       "type": "http",
       "expect": {
         "status": [
