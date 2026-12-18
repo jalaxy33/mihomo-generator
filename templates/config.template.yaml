@@ -238,6 +238,22 @@ proxy-groups:
     include-all: true
     filter: *FilterAsiaNoHK
 
+  - name: "🎵 Spotify"
+    type: select
+    proxies:
+      [
+        "🎯 节点选择",
+        "🇸🇬 新加坡",
+        "🇭🇰 香港",
+        "🇹🇼 台湾",
+        "🇯🇵 日本",
+        "🇺🇸 美国",
+        "🇪🇺 欧洲",
+        "🌎 南美",
+        "📹 流媒体",
+        DIRECT,
+      ]
+
   - name: "✈️ 电报消息"
     type: select
     proxies:
@@ -638,6 +654,17 @@ rule-providers:
       - "android.clients.google.com"
       - "playatoms-pa.googleapis.com"
 
+  # Spotify 核心音视频 CDN（置于广告拦截之前，避免被 reject_domainset 误杀导致卡顿）
+  spotify_media:
+    type: inline
+    behavior: domain
+    format: yaml
+    payload:
+      - "audio-ak-spotify-com.akamaized.net"
+      - "+.heads-fa.spotify.com"
+      - "+.audio-ak.cdn.spotify.com"
+      - "+.video-ak.cdn.spotify.com"
+
   # 需要直连的自定义规则
   direct_ip:
     type: inline
@@ -696,6 +723,12 @@ rules:
   # 局域网直连
   - RULE-SET,lan_non_ip,DIRECT
 
+  # 屏蔽 QUIC（UDP 443），避免代理节点丢弃 UDP 时浏览器等待超时才回退 HTTP/2
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+
+  # 放行被广告规则误杀的核心媒体 CDN
+  - RULE-SET,spotify_media,🎵 Spotify
+
   # 广告拦截
   - RULE-SET,reject_non_ip,🛡️ 广告拦截
   - RULE-SET,reject_domainset,🛡️ 广告拦截
@@ -711,6 +744,8 @@ rules:
   - RULE-SET,ai_non_ip,🤖 AI 服务
   - RULE-SET,telegram_non_ip,✈️ 电报消息
   - GEOSITE,youtube,🎯 节点选择
+  - GEOSITE,spotify,🎵 Spotify
+  - DOMAIN-KEYWORD,-spotify-com,🎵 Spotify
   - GEOSITE,tiktok,📹 流媒体
   - RULE-SET,stream_non_ip,📹 流媒体
   - RULE-SET,apple_cdn,DIRECT
@@ -754,5 +789,4 @@ rules:
   - GEOIP,US,🇺🇸 美国,no-resolve
 
   # 兜底
-  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
   - MATCH,🐟 漏网之鱼
