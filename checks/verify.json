@@ -81,14 +81,6 @@
       "after": "GeoIP:cn"
     },
     {
-      "before": "GeoIP:cn",
-      "after": "GeoIP:us"
-    },
-    {
-      "before": "IPCIDR:8.8.8.8/32",
-      "after": "GeoIP:us"
-    },
-    {
       "before": "RuleSet:google_ai",
       "after": "RuleSet:ai_non_ip"
     },

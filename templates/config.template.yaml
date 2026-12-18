@@ -129,8 +129,8 @@ g_urltest:
     url: "https://www.gstatic.com/generate_204",
     interval: 180,
     lazy: false,
-    tolerance: 30,
-    timeout: 2000,
+    tolerance: 100,
+    timeout: 3000,
     max-failed-times: 3,
     include-all: true,
     hidden: true,
@@ -776,17 +776,6 @@ rules:
   - RULE-SET,china_ip,DIRECT,no-resolve
   - GEOIP,CN,DIRECT,no-resolve
   - SRC-GEOIP,cn,DIRECT
-
-  # 境外 DoT 走最快 Anycast 节点，避免被下方 GEOIP,US 拖去跨太平洋解析
-  - IP-CIDR,8.8.8.8/32,🎯 节点选择,no-resolve
-  - IP-CIDR,1.1.1.1/32,🎯 节点选择,no-resolve
-  
-  # 海外裸 IP 按区域就近路由（no-resolve 不影响 fake-ip 域名流量）
-  - GEOIP,HK,🇭🇰 香港,no-resolve
-  - GEOIP,SG,🇸🇬 新加坡,no-resolve
-  - GEOIP,TW,🇹🇼 台湾,no-resolve
-  - GEOIP,JP,🇯🇵 日本,no-resolve
-  - GEOIP,US,🇺🇸 美国,no-resolve
 
   # 兜底
   - MATCH,🐟 漏网之鱼
