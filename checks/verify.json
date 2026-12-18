@@ -23,6 +23,7 @@
     "reject_ip",
     "reject_non_ip",
     "reject_non_ip_drop",
+    "spotify_media",
     "steam_direct",
     "stream_ip",
     "stream_non_ip",
@@ -42,6 +43,14 @@
     {
       "before": "RuleSet:lan_non_ip",
       "after": "RuleSet:reject_non_ip"
+    },
+    {
+      "before": "AND:((Network,udp) && (DstPort,443))",
+      "after": "RuleSet:spotify_media"
+    },
+    {
+      "before": "AND:((Network,udp) && (DstPort,443))",
+      "after": "RuleSet:global_non_ip"
     },
     {
       "before": "RuleSet:reject_non_ip",
@@ -118,6 +127,14 @@
     {
       "before": "GeoSite:tiktok",
       "after": "GeoSite:cn"
+    },
+    {
+      "before": "RuleSet:spotify_media",
+      "after": "RuleSet:reject_domainset"
+    },
+    {
+      "before": "GeoSite:spotify",
+      "after": "RuleSet:stream_non_ip"
     }
   ],
   "requiredGroups": [
@@ -127,6 +144,7 @@
     "✋ 手动选择",
     "🤖 AI 服务",
     "📹 流媒体",
+    "🎵 Spotify",
     "✈️ 电报消息",
     "🍎 苹果服务",
     "Ⓜ️ 微软服务",
@@ -328,6 +346,17 @@
       "id": "stream-tiktok",
       "category": "stream",
       "url": "https://www.tiktok.com/",
+      "type": "http",
+      "expect": {
+        "status": [
+          200
+        ]
+      }
+    },
+    {
+      "id": "stream-spotify",
+      "category": "stream",
+      "url": "https://open.spotify.com/",
       "type": "http",
       "expect": {
         "status": [
@@ -595,7 +624,8 @@
       "expect": {
         "status": [
           200,
-          302
+          302,
+          307
         ]
       }
     },
