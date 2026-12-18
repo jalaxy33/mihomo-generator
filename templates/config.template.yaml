@@ -294,7 +294,7 @@ proxy-groups:
 
   - name: "🐟 漏网之鱼"
     type: select
-    proxies: ["🎯 节点选择", DIRECT]
+    proxies: ["🎯 节点选择", DIRECT, "🇸🇬 新加坡", "🇺🇸 美国", "🇭🇰 香港", "🇯🇵 日本"]
 
   - name: "🐱 GitHub"
     type: fallback
@@ -615,7 +615,7 @@ rule-providers:
       - "radius.earendil.com"
       - "earendil.com"
 
-  # Google AI 补充与订阅/支付域名
+  # Google AI 补充、账号登录与订阅/支付域名
   google_ai:
     type: inline
     behavior: domain
@@ -625,11 +625,18 @@ rule-providers:
       - "ai.google"
       - "aistudio.google"
       - "+.stitch.google.com"
+      # Google 账号登录与 OAuth（保持与 AI / 支付同区）
+      - "accounts.google.com"
+      - "myaccount.google.com"
+      - "oauth2.googleapis.com"
       # Google One / AI Pro / Ultra 订阅与支付
       - "+.one.google.com"
       - "+.payments.google.com"
       - "+.pay.google.com"
       - "+.wallet.google.com"
+      # Android Google Play 结算与客户端 API（不含 gvt1.com 下载 CDN）
+      - "android.clients.google.com"
+      - "playatoms-pa.googleapis.com"
 
   # 需要直连的自定义规则
   direct_ip:
@@ -637,7 +644,6 @@ rule-providers:
     behavior: classical
     format: text
     payload:
-      - "IP-ASN,132203" # 腾讯 ASN
       - "IP-ASN,32590" # Valve ASN（Steam CM 与 SDR 联机中继）
       - "IP-CIDR,119.29.29.0/24" # DNSPod 公共 DNS（腾讯）
       - "IP-CIDR,223.5.5.0/24" # 阿里公共 DNS
@@ -699,6 +705,9 @@ rules:
   - RULE-SET,github_direct,🐱 GitHub
   - RULE-SET,google_ai,🤖 AI 服务
   - GEOSITE,google-gemini,🤖 AI 服务
+  - GEOSITE,google-play,🤖 AI 服务
+  - DOMAIN-SUFFIX,stripe.com,🤖 AI 服务
+  - DOMAIN-SUFFIX,stripe.network,🤖 AI 服务
   - RULE-SET,ai_non_ip,🤖 AI 服务
   - RULE-SET,telegram_non_ip,✈️ 电报消息
   - GEOSITE,youtube,🎯 节点选择
@@ -732,6 +741,17 @@ rules:
   - RULE-SET,china_ip,DIRECT,no-resolve
   - GEOIP,CN,DIRECT,no-resolve
   - SRC-GEOIP,cn,DIRECT
+
+  # 境外 DoT 走最快 Anycast 节点，避免被下方 GEOIP,US 拖去跨太平洋解析
+  - IP-CIDR,8.8.8.8/32,🎯 节点选择,no-resolve
+  - IP-CIDR,1.1.1.1/32,🎯 节点选择,no-resolve
+  
+  # 海外裸 IP 按区域就近路由（no-resolve 不影响 fake-ip 域名流量）
+  - GEOIP,HK,🇭🇰 香港,no-resolve
+  - GEOIP,SG,🇸🇬 新加坡,no-resolve
+  - GEOIP,TW,🇹🇼 台湾,no-resolve
+  - GEOIP,JP,🇯🇵 日本,no-resolve
+  - GEOIP,US,🇺🇸 美国,no-resolve
 
   # 兜底
   - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
